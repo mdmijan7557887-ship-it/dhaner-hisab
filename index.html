@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ধানের হিসাব — মাঠ থেকে ক্রয়-বিক্রয় ও ব্যবসা খাতা</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23226c44'/%3E%3Cpath d='M16 26V10M16 11c0-3.2-2.6-5.2-6.2-5.2 0 3.6 2.2 5.6 6.2 5.2m0 0c0-3.2 2.6-5.2 6.2-5.2 0 3.6-2.2 5.6-6.2 5.2m0 5.5c0-2.8-2.6-4.4-5.6-4.4 0 3 2.2 4.6 5.6 4.4m0 0c0-2.8 2.6-4.4 5.6-4.4 0 3-2.2 4.6-5.6 4.4' fill='none' stroke='%23f5d58a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <meta name="description" content="ধানের ব্যবসা ও আড়তের সম্পূর্ণ হিসাব রাখার বাংলা ওয়েবসাইট। ৪৯ বা ৫০ কেজির মন হিসাব, মাঠ থেকে ধান ক্রয়, বিক্রয়, লেবার খরচ, গাড়ি ভাড়া, নিট মুনাফা এবং মালিক/কৃষকের বকেয়া খাতা।" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- Header -->
+    <header class="site-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22V8"/>
+            <path d="M12 8C12 4.5 9 2 5 2c0 4 2.5 6.5 7 6"/>
+            <path d="M12 8c0-3.5 3-6 7-6 0 4-2.5 6.5-7 6"/>
+            <path d="M12 13c0-3-3-5-6.5-5 0 3.5 2.5 5.5 6.5 5"/>
+            <path d="M12 13c0-3 3-5 6.5-5 0 3.5-2.5 5.5-6.5 5"/>
+            <path d="M12 18c0-2.5-2.5-4.5-5.5-4.5 0 3 2 4.8 5.5 4.5"/>
+            <path d="M12 18c0-2.5 2.5-4.5 5.5-4.5 0 3-2 4.8-5.5 4.5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 id="headerBusinessName">ধানের হিসাব খাতা</h1>
+          <p id="headerBusinessTagline">মাঠ থেকে ক্রয়, ৪৯/৫০ কেজি মন, লেবার-ভাড়া, বিক্রয় ও মুনাফার হিসাব</p>
+        </div>
+      </div>
+
+      <div class="header-actions no-print">
+        <label class="default-maund-chip" for="defaultMaundKg">
+          <span>ডিফল্ট মন:</span>
+          <select id="defaultMaundKg" aria-label="ডিফল্ট মনের ওজন">
+            <option value="40">৪০ কেজি</option>
+            <option value="48">৪৮ কেজি</option>
+            <option value="49" selected>৪৯ কেজি</option>
+            <option value="50">৫০ কেজি</option>
+          </select>
+        </label>
+        <button id="exportCsvBtn" type="button" class="btn">CSV ডাউনলোড</button>
+        <button id="printReportBtn" type="button" class="btn">প্রিন্ট</button>
+        <button id="themeToggleBtn" type="button" class="btn icon-btn" aria-label="থিম পরিবর্তন করুন" title="লাইট / ডার্ক মোড">
+          <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- KPI Summary -->
+    <section id="kpiGrid" class="kpi-grid" aria-label="হিসাবের সারসংক্ষেপ"></section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs-wrap no-print" aria-label="হিসাবের বিভাগসমূহ">
+      <button type="button" class="tab-btn active" data-tab="overview">সারসংক্ষেপ ও ক্যালকুলেটর</button>
+      <button type="button" class="tab-btn" data-tab="purchases">ধান ক্রয় (মাঠ থেকে)</button>
+      <button type="button" class="tab-btn" data-tab="sales">ধান বিক্রয়</button>
+      <button type="button" class="tab-btn" data-tab="ledgers">মালিক ও ক্রেতা খাতা</button>
+      <button type="button" class="tab-btn" data-tab="settings">ব্যাকআপ ও সেটিংস</button>
+    </nav>
+
+    <main>
+      <!-- 1. OVERVIEW PANEL -->
+      <section class="panel" data-panel="overview">
+        <div class="overview-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">আয়, ব্যয় ও মুনাফার চিত্র</h2>
+                <p class="card-subtitle">মোট ক্রয়, লেবার ও গাড়ি ভাড়া, বিক্রয় এবং বিক্রিত ধানের নিট মুনাফা</p>
+              </div>
+              <span id="profitBadge" class="badge badge-success"></span>
+            </div>
+            <div id="barChartContainer" class="chart-box"></div>
+            <div id="expenseBreakdown" class="expense-strip"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">তাৎক্ষণিক লাভ-ক্ষতি ক্যালকুলেটর</h2>
+                <p class="card-subtitle">ধান কেনার আগেই হিসাব দেখে নিন কত লাভ থাকবে</p>
+              </div>
+            </div>
+            <div class="form-grid-calc">
+              <div class="field">
+                <label for="calcMaundKg">মনের ওজন (কেজি)</label>
+                <input id="calcMaundKg" type="number" step="0.5" min="1" value="49" />
+              </div>
+              <div class="field">
+                <label for="calcMaunds">পরিমাণ (মন)</label>
+                <input id="calcMaunds" type="number" step="0.5" min="0" value="50" />
+              </div>
+              <div class="field">
+                <label for="calcBuyRate">ক্রয় দর / মন (৳)</label>
+                <input id="calcBuyRate" type="number" step="10" min="0" value="1260" />
+              </div>
+              <div class="field">
+                <label for="calcSellRate">বিক্রয় দর / মন (৳)</label>
+                <input id="calcSellRate" type="number" step="10" min="0" value="1450" />
+              </div>
+              <div class="field">
+                <label for="calcLabor">মোট লেবার খরচ (৳)</label>
+                <input id="calcLabor" type="number" step="50" min="0" value="2000" />
+              </div>
+              <div class="field">
+                <label for="calcTransport">মোট গাড়ি ভাড়া (৳)</label>
+                <input id="calcTransport" type="number" step="50" min="0" value="2800" />
+              </div>
+            </div>
+            <div id="calcOutput" class="calc-result"></div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">সাম্প্রতিক ধান ক্রয়</h3>
+              <button type="button" class="btn btn-sm no-print" data-goto="purchases">সব দেখুন →</button>
+            </div>
+            <div id="recentPurchases" class="list-stack"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">মালিকদের বাকি হিসাব</h3>
+              <button type="button" class="btn btn-sm no-print" data-goto="ledgers">খাতা দেখুন →</button>
+            </div>
+            <div id="topDues" class="list-stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. PURCHASES PANEL -->
+      <section class="panel hidden" data-panel="purchases">
+        <div class="card no-print">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="purchaseFormTitle">নতুন ধান ক্রয় এন্ট্রি</h2>
+              <p class="card-subtitle">মাঠ থেকে কেনা ধানের ওজন, দর, লেবার খরচ, গাড়ি ভাড়া ও বাকি হিসাব লিখুন</p>
+            </div>
+            <button id="cancelEditPurchaseBtn" type="button" class="btn btn-sm hidden">সম্পাদনা বাতিল</button>
+          </div>
+          <form id="purchaseForm">
+            <input type="hidden" id="pEditId" value="" />
+            <div class="form-grid">
+              <div class="field">
+                <label for="pDate">তারিখ *</label>
+                <input id="pDate" type="date" required />
+              </div>
+              <div class="field">
+                <label for="pFarmer">মালিক / কৃষকের নাম *</label>
+                <input id="pFarmer" type="text" required placeholder="যেমন: মো. রফিকুল ইসলাম" list="farmerSuggestions" />
+                <datalist id="farmerSuggestions"></datalist>
+              </div>
+              <div class="field">
+                <label for="pPhone">মোবাইল নম্বর (ঐচ্ছিক)</label>
+                <input id="pPhone" type="tel" placeholder="যেমন: 017XXXXXXXX" />
+              </div>
+              <div class="field">
+                <label for="pVariety">ধানের জাত</label>
+                <select id="pVariety">
+                  <option value="বিআর-২৮">বিআর-২৮</option>
+                  <option value="মিনিকেট">মিনিকেট</option>
+                  <option value="বিআর-২৯">বিআর-২৯</option>
+                  <option value="স্বর্ণা">স্বর্ণা</option>
+                  <option value="নাজিরশাইল">নাজিরশাইল</option>
+                  <option value="আমন (সাধারণ)">আমন (সাধারণ)</option>
+                  <option value="হাইব্রিড">হাইব্রিড</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="pMaundKg">মনের ওজন (কেজি) *</label>
+                <input id="pMaundKg" type="number" step="0.5" min="1" required value="49" />
+              </div>
+              <div class="field">
+                <label for="pMaunds">পরিমাণ (মন) *</label>
+                <input id="pMaunds" type="number" step="1" min="0" required value="20" />
+              </div>
+              <div class="field">
+                <label for="pExtraKg">বাড়তি কেজি</label>
+                <input id="pExtraKg" type="number" step="0.5" min="0" value="0" />
+              </div>
+              <div class="field">
+                <label for="pRate">প্রতি মনের ক্রয় দর (৳) *</label>
+                <input id="pRate" type="number" step="1" min="0" required value="1260" />
+              </div>
+
+              <div class="field">
+                <label for="pBags">বস্তার সংখ্যা (ঐচ্ছিক)</label>
+                <input id="pBags" type="number" step="1" min="0" value="0" />
+              </div>
+              <div class="field">
+                <label for="pBagDeductionKg">খালি বস্তা বাদ (মোট কেজি)</label>
+                <input id="pBagDeductionKg" type="number" step="0.5" min="0" value="0" />
+              </div>
+              <div class="field">
+                <label for="pPaid">নগদ পরিশোধ (৳)</label>
+                <input id="pPaid" type="number" step="10" min="0" placeholder="খালি রাখলে পুরো নগদ" />
+              </div>
+              <div class="field">
+                <label for="pLabor">লেবার খরচ (৳)</label>
+                <input id="pLabor" type="number" step="10" min="0" value="800" />
+              </div>
+
+              <div class="field">
+                <label for="pTransport">গাড়ি ভাড়া (৳)</label>
+                <input id="pTransport" type="number" step="10" min="0" value="1200" />
+              </div>
+              <div class="field">
+                <label for="pOther">অন্যান্য খরচ (৳)</label>
+                <input id="pOther" type="number" step="10" min="0" value="0" />
+              </div>
+              <div class="field">
+                <label for="pNote">মন্তব্য / মাঠের নাম</label>
+                <input id="pNote" type="text" placeholder="যেমন: উত্তর পাড়া মাঠ" />
+              </div>
+              <div class="field" style="justify-content: flex-end;">
+                <button type="submit" id="purchaseSubmitBtn" class="btn btn-primary" style="width:100%; height: 39px;">
+                  + ক্রয় হিসাব সংরক্ষণ করুন
+                </button>
+              </div>
+            </div>
+          </form>
+          <div id="purchaseLivePreview" class="live-strip"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">সকল ধান ক্রয়ের তালিকা</h3>
+              <p class="card-subtitle" id="purchaseCountLabel"></p>
+            </div>
+            <input id="purchaseSearch" type="search" class="search-input no-print" placeholder="মালিক, জাত বা মাঠ খুঁজুন..." />
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>তারিখ</th>
+                  <th>মালিক / কৃষক</th>
+                  <th>জাত</th>
+                  <th class="num">পরিমাণ (মন)</th>
+                  <th class="num">দর/মন</th>
+                  <th class="num">ধানের দাম</th>
+                  <th class="num">লেবার+গাড়ি</th>
+                  <th class="num">আসল খরচ/মন</th>
+                  <th class="num">বাকি</th>
+                  <th class="actions-cell no-print">কাজ</th>
+                </tr>
+              </thead>
+              <tbody id="purchaseTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. SALES PANEL -->
+      <section class="panel hidden" data-panel="sales">
+        <div class="card no-print">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="saleFormTitle">নতুন ধান বিক্রয় এন্ট্রি</h2>
+              <p class="card-subtitle">মিল বা পাইকারের কাছে বিক্রয়ের ওজন, দর, লেবার ও গাড়ি ভাড়া যোগ করুন</p>
+            </div>
+            <button id="cancelEditSaleBtn" type="button" class="btn btn-sm hidden">সম্পাদনা বাতিল</button>
+          </div>
+          <form id="saleForm">
+            <input type="hidden" id="sEditId" value="" />
+            <div class="form-grid">
+              <div class="field">
+                <label for="sDate">তারিখ *</label>
+                <input id="sDate" type="date" required />
+              </div>
+              <div class="field">
+                <label for="sBuyer">ক্রেতা / মিলের নাম *</label>
+                <input id="sBuyer" type="text" required placeholder="যেমন: পদ্মা অটো রাইস মিল" list="buyerSuggestions" />
+                <datalist id="buyerSuggestions"></datalist>
+              </div>
+              <div class="field">
+                <label for="sPhone">মোবাইল নম্বর (ঐচ্ছিক)</label>
+                <input id="sPhone" type="tel" placeholder="যেমন: 018XXXXXXXX" />
+              </div>
+              <div class="field">
+                <label for="sVariety">ধানের জাত</label>
+                <select id="sVariety">
+                  <option value="বিআর-২৮">বিআর-২৮</option>
+                  <option value="মিনিকেট">মিনিকেট</option>
+                  <option value="বিআর-২৯">বিআর-২৯</option>
+                  <option value="স্বর্ণা">স্বর্ণা</option>
+                  <option value="নাজিরশাইল">নাজিরশাইল</option>
+                  <option value="আমন (সাধারণ)">আমন (সাধারণ)</option>
+                  <option value="হাইব্রিড">হাইব্রিড</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="sMaundKg">মনের ওজন (কেজি) *</label>
+                <input id="sMaundKg" type="number" step="0.5" min="1" required value="50" />
+              </div>
+              <div class="field">
+                <label for="sMaunds">পরিমাণ (মন) *</label>
+                <input id="sMaunds" type="number" step="0.1" min="0" required value="30" />
+              </div>
+              <div class="field">
+                <label for="sExtraKg">বাড়তি কেজি</label>
+                <input id="sExtraKg" type="number" step="0.5" min="0" value="0" />
+              </div>
+              <div class="field">
+                <label for="sRate">বিক্রয় দর / মন (৳) *</label>
+                <input id="sRate" type="number" step="1" min="0" required value="1460" />
+              </div>
+
+              <div class="field">
+                <label for="sLabor">বিক্রয় লেবার খরচ (৳)</label>
+                <input id="sLabor" type="number" step="10" min="0" value="600" />
+              </div>
+              <div class="field">
+                <label for="sTransport">বিক্রয় গাড়ি ভাড়া (৳)</label>
+                <input id="sTransport" type="number" step="10" min="0" value="1500" />
+              </div>
+              <div class="field">
+                <label for="sReceived">প্রাপ্ত টাকা (৳)</label>
+                <input id="sReceived" type="number" step="10" min="0" placeholder="খালি রাখলে পুরো নগদ" />
+              </div>
+              <div class="field" style="justify-content: flex-end;">
+                <button type="submit" id="saleSubmitBtn" class="btn btn-primary" style="width:100%; height: 39px;">
+                  + বিক্রয় হিসাব সংরক্ষণ করুন
+                </button>
+              </div>
+            </div>
+          </form>
+          <div id="saleLivePreview" class="live-strip"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">সকল বিক্রয়ের তালিকা</h3>
+              <p class="card-subtitle" id="salesSummaryBadge"></p>
+            </div>
+            <input id="saleSearch" type="search" class="search-input no-print" placeholder="ক্রেতা বা জাত খুঁজুন..." />
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>তারিখ</th>
+                  <th>ক্রেতা / মিল</th>
+                  <th>জাত</th>
+                  <th class="num">পরিমাণ (মন)</th>
+                  <th class="num">দর/মন</th>
+                  <th class="num">মোট বিক্রয়</th>
+                  <th class="num">লেবার+ভাড়া</th>
+                  <th class="num">বাকি পাওনা</th>
+                  <th class="actions-cell no-print">কাজ</th>
+                </tr>
+              </thead>
+              <tbody id="saleTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. FARMERS & BUYERS LEDGER PANEL -->
+      <section class="panel hidden" data-panel="ledgers">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">মালিক / কৃষক খাতা (ক্রয়ের হিসাব)</h2>
+              <p class="card-subtitle">কোন মালিকের কাছ থেকে কত মন ও কত টাকার ধান কেনা হয়েছে, কত দেওয়া হয়েছে ও কত বাকি আছে</p>
+            </div>
+            <input id="farmerSearch" type="search" class="search-input no-print" placeholder="মালিকের নাম খুঁজুন..." />
+          </div>
+          <div id="farmerCards" class="ledger-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">ক্রেতা / মিলের খাতা (বিক্রয়ের পাওনা)</h2>
+              <p class="card-subtitle">কোন ক্রেতা বা মিলে কত টাকার ধান বিক্রি হয়েছে এবং কত টাকা পাওনা আছে</p>
+            </div>
+            <input id="buyerSearch" type="search" class="search-input no-print" placeholder="ক্রেতা বা মিলের নাম..." />
+          </div>
+          <div id="buyerCards" class="ledger-grid"></div>
+        </div>
+      </section>
+
+      <!-- 5. SETTINGS & BACKUP PANEL -->
+      <section class="panel hidden" data-panel="settings">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">প্রতিষ্ঠানের তথ্য</h2>
+                <p class="card-subtitle">প্রিন্ট করা মেমো ও ওয়েবসাইটের শিরোনামে এটি দেখাবে</p>
+              </div>
+            </div>
+            <form id="settingsForm" class="field" style="gap: 12px;">
+              <div class="field">
+                <label for="bizName">ব্যবসা / আড়তের নাম</label>
+                <input id="bizName" type="text" placeholder="যেমন: মা-বাবার দোয়া ধান ভাণ্ডার" />
+              </div>
+              <div class="field">
+                <label for="bizAddress">ঠিকানা / বাজারের নাম</label>
+                <input id="bizAddress" type="text" placeholder="যেমন: শেরপুর বাজার, বগুড়া" />
+              </div>
+              <div class="field">
+                <label for="bizPhone">মোবাইল নম্বর</label>
+                <input id="bizPhone" type="tel" placeholder="যেমন: 017XXXXXXXX" />
+              </div>
+              <div>
+                <button type="submit" class="btn btn-primary">তথ্য সংরক্ষণ করুন</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">ডাটা ব্যাকআপ ও রিসেট</h2>
+                <p class="card-subtitle">সব হিসাব আপনার ব্রাউজারে সেভ থাকে। নিরাপদ রাখতে ব্যাকআপ ফাইল ডাউনলোড করে রাখুন।</p>
+              </div>
+            </div>
+            <div class="toolbar-row" style="margin-bottom: 14px;">
+              <button id="exportJsonBtn" type="button" class="btn btn-primary">ব্যাকআপ ডাউনলোড (JSON)</button>
+              <label class="btn" for="importJsonInput">ব্যাকআপ রিস্টোর (JSON)</label>
+              <input id="importJsonInput" type="file" accept=".json" class="sr-only" />
+            </div>
+            <div class="toolbar-row" style="padding-top: 12px; border-top: 1px solid var(--border);">
+              <button id="resetDemoBtn" type="button" class="btn">নমুনা ডাটা ফিরিয়ে আনুন</button>
+              <button id="clearAllBtn" type="button" class="btn" style="color: var(--danger); border-color: var(--danger-soft);">সব ডাটা মুছে নতুন শুরু করুন</button>
+            </div>
+            <p class="card-subtitle" style="margin-top: 12px;">
+              টিপস: আপনি চাইলে প্রতিদিন বা প্রতি সপ্তাহে "ব্যাকআপ ডাউনলোড (JSON)" করে গুগল ড্রাইভে রেখে দিতে পারেন।
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <span>সকল হিসাব আপনার ব্রাউজারে স্বয়ংক্রিয়ভাবে সংরক্ষিত থাকে।</span>
+      <span id="stockFooterNote" class="tabular"></span>
+    </footer>
+  </div>
+
+  <!-- Payment / Collection Modal -->
+  <div id="payModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="payModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="payModalTitle">বাকি টাকা পরিশোধ</h3>
+        <button id="closePayModal" type="button" class="btn btn-sm" aria-label="বন্ধ করুন">✕</button>
+      </div>
+      <div id="payModalInfo" style="font-size:0.86rem; color: var(--text-muted);"></div>
+      <div class="field">
+        <label for="payAmountInput">পরিমাণ (৳)</label>
+        <input id="payAmountInput" type="number" min="1" step="10" />
+      </div>
+      <div class="modal-actions">
+        <button id="cancelPayBtn" type="button" class="btn">বাতিল</button>
+        <button id="confirmPayBtn" type="button" class="btn btn-primary">সংরক্ষণ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Printable Memo Modal -->
+  <div id="memoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="memoModalTitle">
+    <div class="modal modal-lg">
+      <div class="modal-header no-print">
+        <h3 id="memoModalTitle">রসিদ / ক্যাশ মেমো</h3>
+        <button id="closeMemoModal" type="button" class="btn btn-sm" aria-label="বন্ধ করুন">✕</button>
+      </div>
+      <div id="memoContent" class="memo-box"></div>
+      <div class="modal-actions no-print">
+        <button id="cancelMemoBtn" type="button" class="btn">বন্ধ করুন</button>
+        <button id="printMemoBtn" type="button" class="btn btn-primary">মেমো প্রিন্ট করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
